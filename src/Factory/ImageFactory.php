@@ -29,6 +29,7 @@ use Psr\Log\LoggerInterface;
  * }
  * @phpstan-type ImageData array{
  *     characteristic?: string,
+ *     aiContentLabeling?: array{key?: string, config?: string},
  *     copyright?: string,
  *     copyrightDetails?: CopyrightDetailsData,
  *     text?: string,
@@ -52,6 +53,7 @@ class ImageFactory implements AssetFactory
     public function __construct(
         private readonly UrlRewriter $urlRewriter,
         private readonly LoggerInterface $logger,
+        private readonly ?AiLabelingFactory $aiLabelingFactory = null,
     ) {}
 
     public function create(
@@ -124,6 +126,11 @@ class ImageFactory implements AssetFactory
         // if no static is set explicitly, use first source or original
         $static ??= $sources[0] ?? $original;
 
+        $aiLabeling = $this->aiLabelingFactory?->create(
+            $imageData['aiContentLabeling'] ?? null,
+            $resource->lang,
+        );
+
         return new Image(
             $copyright,
             $copyrightDetails,
@@ -134,6 +141,7 @@ class ImageFactory implements AssetFactory
             $characteristic,
             $sources,
             $static,
+            $aiLabeling,
         );
     }
 

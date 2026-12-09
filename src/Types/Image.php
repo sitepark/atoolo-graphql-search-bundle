@@ -22,6 +22,7 @@ class Image extends Asset
         public readonly ?ImageCharacteristic $characteristic,
         public readonly array $sources,
         public readonly ?ImageSource $static,
+        public readonly ?AiLabeling $aiLabeling = null,
     ) {
         parent::__construct($copyright, $copyrightDetails, $caption, $description);
     }

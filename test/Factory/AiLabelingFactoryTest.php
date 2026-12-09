@@ -1,0 +1,173 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Atoolo\GraphQL\Search\Test\Factory;
+
+use Atoolo\GraphQL\Search\Factory\AiLabelingFactory;
+use Atoolo\GraphQL\Search\Service\CmsConfigLoader;
+use Atoolo\GraphQL\Search\Types\AiLabeling;
+use Atoolo\Resource\ResourceLanguage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\Stub;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(AiLabelingFactory::class)]
+class AiLabelingFactoryTest extends TestCase
+{
+    private const string URL = '/ai-content-labeling/image/generated.php';
+
+    private const array REFERENCE = [
+        'key' => 'trainedAlgorithmicMedia',
+        'config' => self::URL,
+    ];
+
+    private CmsConfigLoader&Stub $configLoader;
+
+    private AiLabelingFactory $factory;
+
+    public function setUp(): void
+    {
+        $this->configLoader = $this->createStub(CmsConfigLoader::class);
+        $this->factory = new AiLabelingFactory($this->configLoader);
+    }
+
+    public function testCreateWithRichText(): void
+    {
+        $this->givenConfig([
+            'key' => 'trainedAlgorithmicMedia',
+            'title' => 'KI-generiert',
+            'text' => [
+                'modelType' => 'html.richText',
+                'text' => '<p>Mit KI erzeugt.</p>',
+            ],
+        ]);
+
+        $this->assertEquals(
+            new AiLabeling('trainedAlgorithmicMedia', 'KI-generiert', '<p>Mit KI erzeugt.</p>'),
+            $this->factory->create(self::REFERENCE, ResourceLanguage::default()),
+        );
+    }
+
+    public function testCreateWithStringText(): void
+    {
+        $this->givenConfig(['title' => 'KI-generiert', 'text' => '<p>Mit KI erzeugt.</p>']);
+
+        $this->assertEquals(
+            new AiLabeling('trainedAlgorithmicMedia', 'KI-generiert', '<p>Mit KI erzeugt.</p>'),
+            $this->factory->create(self::REFERENCE, ResourceLanguage::default()),
+        );
+    }
+
+    public function testLoadsConfigInLanguageOfResource(): void
+    {
+        $lang = ResourceLanguage::of('en');
+        $configLoader = $this->createMock(CmsConfigLoader::class);
+        $configLoader->expects($this->once())
+            ->method('load')
+            ->with(self::URL, $lang)
+            ->willReturn(['title' => 'AI generated', 'text' => '<p>With AI.</p>']);
+
+        $labeling = (new AiLabelingFactory($configLoader))->create(self::REFERENCE, $lang);
+
+        $this->assertEquals('AI generated', $labeling?->title);
+    }
+
+    public function testKeyOfConfigAsFallback(): void
+    {
+        $this->givenConfig(['key' => 'fromConfig', 'title' => 'T', 'text' => 'Text']);
+
+        $labeling = $this->factory->create(
+            ['config' => self::URL],
+            ResourceLanguage::default(),
+        );
+
+        $this->assertEquals('fromConfig', $labeling?->id);
+    }
+
+    public function testKeyOfReferenceWins(): void
+    {
+        $this->givenConfig(['key' => 'fromConfig', 'title' => 'T', 'text' => 'Text']);
+
+        $labeling = $this->factory->create(self::REFERENCE, ResourceLanguage::default());
+
+        $this->assertEquals('trainedAlgorithmicMedia', $labeling?->id);
+    }
+
+    /**
+     * @return array<string, array{mixed}>
+     */
+    public static function invalidReferences(): array
+    {
+        return [
+            'null' => [null],
+            'string' => ['trainedAlgorithmicMedia'],
+            'without config' => [['key' => 'trainedAlgorithmicMedia']],
+            'empty config' => [['key' => 'trainedAlgorithmicMedia', 'config' => '']],
+            'config not a string' => [['key' => 'trainedAlgorithmicMedia', 'config' => ['x']]],
+        ];
+    }
+
+    #[DataProvider('invalidReferences')]
+    public function testInvalidReference(mixed $reference): void
+    {
+        $this->givenConfig(['title' => 'T', 'text' => 'Text']);
+
+        $this->assertNull($this->factory->create($reference, ResourceLanguage::default()));
+    }
+
+    public function testMissingConfig(): void
+    {
+        $this->configLoader->method('load')->willReturn(null);
+
+        $this->assertNull($this->factory->create(self::REFERENCE, ResourceLanguage::default()));
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function configsWithoutNotice(): array
+    {
+        return [
+            'no key' => [['title' => 'T', 'text' => 'Text']],
+            'no title' => [['key' => 'k', 'text' => 'Text']],
+            'empty title' => [['key' => 'k', 'title' => '', 'text' => 'Text']],
+            'whitespace title' => [['key' => 'k', 'title' => " \t", 'text' => 'Text']],
+            'no text' => [['key' => 'k', 'title' => 'T']],
+            'empty text' => [['key' => 'k', 'title' => 'T', 'text' => '']],
+            'whitespace text' => [['key' => 'k', 'title' => 'T', 'text' => " \n "]],
+            'empty paragraph' => [['key' => 'k', 'title' => 'T', 'text' => '<p></p>']],
+            'nbsp only' => [['key' => 'k', 'title' => 'T', 'text' => "<p>&nbsp;\u{00A0}</p>"]],
+            'empty rich text' => [['key' => 'k', 'title' => 'T', 'text' => [
+                'modelType' => 'html.richText',
+                'text' => '<p> </p>',
+            ]]],
+            'rich text without text' => [['key' => 'k', 'title' => 'T', 'text' => [
+                'modelType' => 'html.richText',
+            ]]],
+            'text not a string' => [['key' => 'k', 'title' => 'T', 'text' => 42]],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[DataProvider('configsWithoutNotice')]
+    public function testConfigWithoutNotice(array $config): void
+    {
+        $this->givenConfig($config);
+
+        $this->assertNull(
+            $this->factory->create(['config' => self::URL], ResourceLanguage::default()),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function givenConfig(array $config): void
+    {
+        $this->configLoader->method('load')->willReturn($config);
+    }
+}

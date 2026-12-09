@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Atoolo\GraphQL\Search\Test\Factory;
 
+use Atoolo\GraphQL\Search\Factory\AiLabelingFactory;
 use Atoolo\GraphQL\Search\Factory\ImageFactory;
+use Atoolo\GraphQL\Search\Types\AiLabeling;
 use Atoolo\GraphQL\Search\Types\CopyrightDetails;
 use Atoolo\GraphQL\Search\Types\Image;
 use Atoolo\GraphQL\Search\Types\ImageCharacteristic;
 use Atoolo\GraphQL\Search\Types\ImageSource;
 use Atoolo\GraphQL\Search\Types\Link;
 use Atoolo\Resource\Resource;
+use Atoolo\Resource\ResourceLanguage;
 use Atoolo\Rewrite\Service\UrlRewriter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\Exception;
@@ -117,6 +120,56 @@ class ImageFactoryTest extends TestCase
             $image,
             'unexpected image',
         );
+    }
+
+    public function testCreateWithAiLabeling(): void
+    {
+        $reference = [
+            'key' => 'trainedAlgorithmicMedia',
+            'config' => '/ai-content-labeling/image/generated.php',
+        ];
+        $aiLabeling = new AiLabeling('trainedAlgorithmicMedia', 'KI-generiert', '<p>Text</p>');
+        $aiLabelingFactory = $this->createMock(AiLabelingFactory::class);
+        $aiLabelingFactory->expects($this->once())
+            ->method('create')
+            ->with($reference, ResourceLanguage::of('en'))
+            ->willReturn($aiLabeling);
+        $factory = new ImageFactory($this->urlRewriter, $this->logger, $aiLabelingFactory);
+        $resource = $this->createMinimalResource([
+            'aiContentLabeling' => $reference,
+        ], 'en_US');
+
+        $image = $factory->create($resource, 'teaser');
+
+        $this->assertSame($aiLabeling, $image?->aiLabeling);
+    }
+
+    public function testCreateWithoutAiLabeling(): void
+    {
+        $aiLabelingFactory = $this->createMock(AiLabelingFactory::class);
+        $aiLabelingFactory->expects($this->once())
+            ->method('create')
+            ->with(null, ResourceLanguage::default())
+            ->willReturn(null);
+        $factory = new ImageFactory($this->urlRewriter, $this->logger, $aiLabelingFactory);
+
+        $image = $factory->create($this->createMinimalResource([]), 'teaser');
+
+        $this->assertNull($image?->aiLabeling);
+    }
+
+    public function testCreateWithAiLabelingReferenceButWithoutFactory(): void
+    {
+        $resource = $this->createMinimalResource([
+            'aiContentLabeling' => [
+                'key' => 'trainedAlgorithmicMedia',
+                'config' => '/ai-content-labeling/image/generated.php',
+            ],
+        ]);
+
+        $image = $this->factory->create($resource, 'teaser');
+
+        $this->assertNull($image?->aiLabeling);
     }
 
     public function testCreateInvalidCharacteristic(): void
@@ -247,6 +300,28 @@ class ImageFactoryTest extends TestCase
             $image,
             'unexpected image',
         );
+    }
+
+    /**
+     * @param array<string, mixed> $imageData
+     */
+    private function createMinimalResource(array $imageData, string $locale = ''): Resource
+    {
+        $this->urlRewriter->method('rewrite')->willReturnArgument(1);
+        return Resource::create([
+            'locale' => $locale,
+            'base' => [
+                'teaser' => [
+                    'image' => $imageData + [
+                        'original' => [
+                            'url' => '/some_image_url.original.png',
+                            'width' => 4000,
+                            'height' => 3000,
+                        ],
+                    ],
+                ],
+            ],
+        ]);
     }
 
     private function createResourceWithImage(string $characteristic = 'normal'): Resource

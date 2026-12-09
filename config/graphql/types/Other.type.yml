@@ -119,6 +119,22 @@ Image:
         deprecationReason: "'static' might be a reserved keyword. Use field 'staticImage' instead"
         type: "ImageSource!"
       staticImage: { type: "ImageSource!" }
+      aiLabeling:
+        description: "AI content labeling of the image, null if the image is not labeled"
+        type: "AiLabeling"
+
+AiLabeling:
+  type: "object"
+  config:
+    description: "Notice that an image was generated or edited with AI, maintained by the editors"
+    fields:
+      id:
+        description: "Key of the labeling, the same for all images that share the notice"
+        type: "String!"
+      title: { type: "String!" }
+      description:
+        description: "Text of the notice as HTML"
+        type: "String!"
 
 ImageSource:
   type: "object"
