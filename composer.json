@@ -32,6 +32,9 @@
         "roave/security-advisories": "dev-latest",
         "squizlabs/php_codesniffer": "^3.13.6"
     },
+    "conflict": {
+        "overtrue/phplint": "9.8.4"
+    },
     "minimum-stability": "dev",
     "prefer-stable": true,
     "autoload": {
@@ -71,7 +74,7 @@
         ],
         "analyse:compatibilitycheck": "./vendor/bin/phpcs --standard=./phpcs.compatibilitycheck.xml",
         "analyse:phpcsfixer": "./tools/php-cs-fixer check --diff --show-progress=dots",
-        "analyse:phplint": "./vendor/bin/phplint",
+        "analyse:phplint": "./vendor/bin/phplint lint",
         "analyse:phpstan": "./tools/phpstan analyse",
         "fix": [
             "@fix:phpcsfixer"
