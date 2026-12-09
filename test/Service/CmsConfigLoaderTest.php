@@ -16,9 +16,9 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(CmsConfigLoader::class)]
 class CmsConfigLoaderTest extends TestCase
 {
-    private const string BASE_DIR = __DIR__ . '/../resources/Service/CmsConfigLoaderTest';
+    private const BASE_DIR = __DIR__ . '/../resources/Service/CmsConfigLoaderTest';
 
-    private const string AI_CONFIG = '/ai-content-labeling/image/generated.php';
+    private const AI_CONFIG = '/ai-content-labeling/image/generated.php';
 
     private LoggerInterface&MockObject $logger;
 

@@ -16,9 +16,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(AiLabelingFactory::class)]
 class AiLabelingFactoryTest extends TestCase
 {
-    private const string URL = '/ai-content-labeling/image/generated.php';
+    private const URL = '/ai-content-labeling/image/generated.php';
 
-    private const array REFERENCE = [
+    private const REFERENCE = [
         'key' => 'trainedAlgorithmicMedia',
         'config' => self::URL,
     ];
