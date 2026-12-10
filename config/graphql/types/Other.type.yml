@@ -128,8 +128,8 @@ AiLabeling:
   config:
     description: "Notice that an image was generated or edited with AI, maintained by the editors"
     fields:
-      id:
-        description: "Key of the labeling, the same for all images that share the notice"
+      key:
+        description: "Key of the kind of AI labeling, e.g. an IPTC digital source type such as trainedAlgorithmicMedia"
         type: "String!"
       title: { type: "String!" }
       description:

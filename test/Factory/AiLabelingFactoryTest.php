@@ -83,7 +83,7 @@ class AiLabelingFactoryTest extends TestCase
 
         $labeling = $this->factory->create(self::reference(['config' => self::URL]));
 
-        $this->assertEquals('fromConfig', $labeling?->id);
+        $this->assertEquals('fromConfig', $labeling?->key);
     }
 
     public function testKeyOfReferenceWins(): void
@@ -92,7 +92,7 @@ class AiLabelingFactoryTest extends TestCase
 
         $labeling = $this->factory->create(self::reference(self::REFERENCE));
 
-        $this->assertEquals('trainedAlgorithmicMedia', $labeling?->id);
+        $this->assertEquals('trainedAlgorithmicMedia', $labeling?->key);
     }
 
     /**
@@ -116,7 +116,7 @@ class AiLabelingFactoryTest extends TestCase
             self::reference(['key' => $key, 'config' => self::URL]),
         );
 
-        $this->assertEquals('fromConfig', $labeling?->id);
+        $this->assertEquals('fromConfig', $labeling?->key);
     }
 
     /**

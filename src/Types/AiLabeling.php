@@ -13,13 +13,13 @@ namespace Atoolo\GraphQL\Search\Types;
 class AiLabeling
 {
     /**
-     * @param string $id key of the labeling, the same for all images that
-     *   share the notice, e.g. `trainedAlgorithmicMedia`
+     * @param string $key key of the kind of AI labeling, e.g. an IPTC
+     *   digital source type such as `trainedAlgorithmicMedia`
      * @param string $title title of the notice
      * @param string $description text of the notice as HTML
      */
     public function __construct(
-        public readonly string $id,
+        public readonly string $key,
         public readonly string $title,
         public readonly string $description,
     ) {}
