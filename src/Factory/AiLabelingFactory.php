@@ -50,7 +50,10 @@ class AiLabelingFactory
             return null;
         }
 
-        $key = $reference['key'] ?? $config['key'] ?? null;
+        $key = $reference['key'] ?? null;
+        if (!is_string($key) || $key === '') {
+            $key = $config['key'] ?? null;
+        }
         $title = $config['title'] ?? null;
         if (
             !is_string($key) || $key === ''

@@ -98,6 +98,31 @@ class AiLabelingFactoryTest extends TestCase
     /**
      * @return array<string, array{mixed}>
      */
+    public static function emptyKeys(): array
+    {
+        return [
+            'empty string' => [''],
+            'null' => [null],
+            'not a string' => [42],
+        ];
+    }
+
+    #[DataProvider('emptyKeys')]
+    public function testKeyOfConfigAsFallbackForEmptyKey(mixed $key): void
+    {
+        $this->givenConfig(['key' => 'fromConfig', 'title' => 'T', 'text' => 'Text']);
+
+        $labeling = $this->factory->create(
+            ['key' => $key, 'config' => self::URL],
+            ResourceLanguage::default(),
+        );
+
+        $this->assertEquals('fromConfig', $labeling?->id);
+    }
+
+    /**
+     * @return array<string, array{mixed}>
+     */
     public static function invalidReferences(): array
     {
         return [
