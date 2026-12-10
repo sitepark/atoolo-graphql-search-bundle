@@ -117,6 +117,37 @@ class AiLabelingFactoryTest extends TestCase
         $this->assertNull($this->factory->create($reference, ResourceLanguage::default()));
     }
 
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function pathsOutsideOfLabelingConfigs(): array
+    {
+        return [
+            'other config' => ['/manifest.php'],
+            'without leading slash' => ['ai-content-labeling/image/x.php'],
+            'prefix without slash' => ['/ai-content-labeling.php'],
+            'similar prefix' => ['/ai-content-labeling-other/x.php'],
+            'not php' => ['/ai-content-labeling/image/x.json'],
+            'php in the middle' => ['/ai-content-labeling/image/x.php.bak'],
+            'parent dir' => ['/ai-content-labeling/../index.php'],
+            'parent dir nested' => ['/ai-content-labeling/image/../../index.php'],
+        ];
+    }
+
+    #[DataProvider('pathsOutsideOfLabelingConfigs')]
+    public function testRejectsPathOutsideOfLabelingConfigs(string $path): void
+    {
+        $configLoader = $this->createMock(ConfigLoader::class);
+        $configLoader->expects($this->never())->method('load');
+
+        $labeling = (new AiLabelingFactory($configLoader))->create(
+            ['key' => 'k', 'config' => $path],
+            ResourceLanguage::default(),
+        );
+
+        $this->assertNull($labeling);
+    }
+
     public function testMissingConfig(): void
     {
         $this->configLoader->method('load')->willReturn(null);

@@ -25,24 +25,27 @@ use Atoolo\Resource\ResourceLanguage;
  */
 class AiLabelingFactory
 {
+    private const CONFIG_PREFIX = '/ai-content-labeling/';
+
     public function __construct(
         private readonly ConfigLoader $configLoader,
     ) {}
 
     /**
-     * @return ?AiLabeling null if the reference is incomplete, the config
-     *   does not exist (e.g. unpublished) or has no title or no visible text
+     * @return ?AiLabeling null if the reference is incomplete or does not
+     *   point to an AI content labeling config, the config does not exist
+     *   (e.g. unpublished) or has no title or no visible text
      */
     public function create(mixed $reference, ResourceLanguage $lang): ?AiLabeling
     {
         if (!is_array($reference)) {
             return null;
         }
-        $url = $reference['config'] ?? null;
-        if (!is_string($url) || $url === '') {
+        $path = $reference['config'] ?? null;
+        if (!is_string($path) || !self::isLabelingConfig($path)) {
             return null;
         }
-        $config = $this->configLoader->load($url, $lang);
+        $config = $this->configLoader->load($path, $lang);
         if ($config === null) {
             return null;
         }
@@ -65,6 +68,17 @@ class AiLabelingFactory
         }
 
         return new AiLabeling($key, $title, $text);
+    }
+
+    /**
+     * Only the labeling configs may be loaded: depending on the layout of
+     * the channel the config dir is the document root.
+     */
+    private static function isLabelingConfig(string $path): bool
+    {
+        return str_starts_with($path, self::CONFIG_PREFIX)
+            && str_ends_with($path, '.php')
+            && !str_contains($path, '/../');
     }
 
     private static function hasVisibleContent(string $html): bool
