@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Atoolo\GraphQL\Search\Factory;
 
+use Atoolo\GraphQL\Search\Dto\AiLabelingReference;
 use Atoolo\GraphQL\Search\Types\AiLabeling;
 use Atoolo\Resource\Loader\ConfigLoader;
-use Atoolo\Resource\ResourceLanguage;
 
 /**
  * Creates the AI content labeling of an image from the reference the CMS
@@ -36,21 +36,18 @@ class AiLabelingFactory
      *   point to an AI content labeling config, the config does not exist
      *   (e.g. unpublished) or has no title or no visible text
      */
-    public function create(mixed $reference, ResourceLanguage $lang): ?AiLabeling
+    public function create(AiLabelingReference $reference): ?AiLabeling
     {
-        if (!is_array($reference)) {
-            return null;
-        }
-        $path = $reference['config'] ?? null;
+        $path = $reference->data['config'] ?? null;
         if (!is_string($path) || !self::isLabelingConfig($path)) {
             return null;
         }
-        $config = $this->configLoader->load($path, $lang);
+        $config = $this->configLoader->load($path, $reference->lang);
         if ($config === null) {
             return null;
         }
 
-        $key = $reference['key'] ?? null;
+        $key = $reference->data['key'] ?? null;
         if (!is_string($key) || $key === '') {
             $key = $config['key'] ?? null;
         }

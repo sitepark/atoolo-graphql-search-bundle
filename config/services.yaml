@@ -193,6 +193,8 @@ services:
 
   atoolo_graphql_search.resolver.asset.image_resolver:
     class: Atoolo\GraphQL\Search\Resolver\Asset\ImageResolver
+    arguments:
+      - '@atoolo_graphql_search.factory.ai_labeling_factory'
     tags:
       - { name: 'atoolo_graphql_search.resolver' }
 
@@ -245,7 +247,6 @@ services:
     arguments:
       - '@atoolo_rewrite.url_rewriter'
       - '@logger'
-      - '@atoolo_graphql_search.factory.ai_labeling_factory'
     tags:
       - { name: 'atoolo_graphql_search.asset_factory' }
 

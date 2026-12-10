@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Atoolo\GraphQL\Search\Test\Factory;
 
+use Atoolo\GraphQL\Search\Dto\AiLabelingReference;
 use Atoolo\GraphQL\Search\Factory\AiLabelingFactory;
 use Atoolo\GraphQL\Search\Types\AiLabeling;
 use Atoolo\Resource\Loader\ConfigLoader;
@@ -46,7 +47,7 @@ class AiLabelingFactoryTest extends TestCase
 
         $this->assertEquals(
             new AiLabeling('trainedAlgorithmicMedia', 'KI-generiert', '<p>Mit KI erzeugt.</p>'),
-            $this->factory->create(self::REFERENCE, ResourceLanguage::default()),
+            $this->factory->create(self::reference(self::REFERENCE)),
         );
     }
 
@@ -56,7 +57,7 @@ class AiLabelingFactoryTest extends TestCase
 
         $this->assertEquals(
             new AiLabeling('trainedAlgorithmicMedia', 'KI-generiert', '<p>Mit KI erzeugt.</p>'),
-            $this->factory->create(self::REFERENCE, ResourceLanguage::default()),
+            $this->factory->create(self::reference(self::REFERENCE)),
         );
     }
 
@@ -69,7 +70,9 @@ class AiLabelingFactoryTest extends TestCase
             ->with(self::URL, $lang)
             ->willReturn(['title' => 'AI generated', 'text' => '<p>With AI.</p>']);
 
-        $labeling = (new AiLabelingFactory($configLoader))->create(self::REFERENCE, $lang);
+        $labeling = (new AiLabelingFactory($configLoader))->create(
+            new AiLabelingReference(self::REFERENCE, $lang),
+        );
 
         $this->assertEquals('AI generated', $labeling?->title);
     }
@@ -78,10 +81,7 @@ class AiLabelingFactoryTest extends TestCase
     {
         $this->givenConfig(['key' => 'fromConfig', 'title' => 'T', 'text' => 'Text']);
 
-        $labeling = $this->factory->create(
-            ['config' => self::URL],
-            ResourceLanguage::default(),
-        );
+        $labeling = $this->factory->create(self::reference(['config' => self::URL]));
 
         $this->assertEquals('fromConfig', $labeling?->id);
     }
@@ -90,7 +90,7 @@ class AiLabelingFactoryTest extends TestCase
     {
         $this->givenConfig(['key' => 'fromConfig', 'title' => 'T', 'text' => 'Text']);
 
-        $labeling = $this->factory->create(self::REFERENCE, ResourceLanguage::default());
+        $labeling = $this->factory->create(self::reference(self::REFERENCE));
 
         $this->assertEquals('trainedAlgorithmicMedia', $labeling?->id);
     }
@@ -113,33 +113,34 @@ class AiLabelingFactoryTest extends TestCase
         $this->givenConfig(['key' => 'fromConfig', 'title' => 'T', 'text' => 'Text']);
 
         $labeling = $this->factory->create(
-            ['key' => $key, 'config' => self::URL],
-            ResourceLanguage::default(),
+            self::reference(['key' => $key, 'config' => self::URL]),
         );
 
         $this->assertEquals('fromConfig', $labeling?->id);
     }
 
     /**
-     * @return array<string, array{mixed}>
+     * @return array<string, array{array<array-key, mixed>}>
      */
     public static function invalidReferences(): array
     {
         return [
-            'null' => [null],
-            'string' => ['trainedAlgorithmicMedia'],
+            'empty' => [[]],
             'without config' => [['key' => 'trainedAlgorithmicMedia']],
             'empty config' => [['key' => 'trainedAlgorithmicMedia', 'config' => '']],
             'config not a string' => [['key' => 'trainedAlgorithmicMedia', 'config' => ['x']]],
         ];
     }
 
+    /**
+     * @param array<array-key, mixed> $reference
+     */
     #[DataProvider('invalidReferences')]
-    public function testInvalidReference(mixed $reference): void
+    public function testInvalidReference(array $reference): void
     {
         $this->givenConfig(['title' => 'T', 'text' => 'Text']);
 
-        $this->assertNull($this->factory->create($reference, ResourceLanguage::default()));
+        $this->assertNull($this->factory->create(self::reference($reference)));
     }
 
     /**
@@ -166,8 +167,7 @@ class AiLabelingFactoryTest extends TestCase
         $configLoader->expects($this->never())->method('load');
 
         $labeling = (new AiLabelingFactory($configLoader))->create(
-            ['key' => 'k', 'config' => $path],
-            ResourceLanguage::default(),
+            self::reference(['key' => 'k', 'config' => $path]),
         );
 
         $this->assertNull($labeling);
@@ -177,7 +177,7 @@ class AiLabelingFactoryTest extends TestCase
     {
         $this->configLoader->method('load')->willReturn(null);
 
-        $this->assertNull($this->factory->create(self::REFERENCE, ResourceLanguage::default()));
+        $this->assertNull($this->factory->create(self::reference(self::REFERENCE)));
     }
 
     /**
@@ -215,8 +215,16 @@ class AiLabelingFactoryTest extends TestCase
         $this->givenConfig($config);
 
         $this->assertNull(
-            $this->factory->create(['config' => self::URL], ResourceLanguage::default()),
+            $this->factory->create(self::reference(['config' => self::URL])),
         );
+    }
+
+    /**
+     * @param array<array-key, mixed> $data
+     */
+    private static function reference(array $data): AiLabelingReference
+    {
+        return new AiLabelingReference($data, ResourceLanguage::default());
     }
 
     /**
