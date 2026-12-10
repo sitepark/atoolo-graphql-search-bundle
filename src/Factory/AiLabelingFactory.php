@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Atoolo\GraphQL\Search\Factory;
 
-use Atoolo\GraphQL\Search\Service\CmsConfigLoader;
 use Atoolo\GraphQL\Search\Types\AiLabeling;
+use Atoolo\Resource\Loader\ConfigLoader;
 use Atoolo\Resource\ResourceLanguage;
 
 /**
@@ -26,7 +26,7 @@ use Atoolo\Resource\ResourceLanguage;
 class AiLabelingFactory
 {
     public function __construct(
-        private readonly CmsConfigLoader $configLoader,
+        private readonly ConfigLoader $configLoader,
     ) {}
 
     /**

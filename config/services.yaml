@@ -235,19 +235,10 @@ services:
       - !tagged_iterator { tag: 'atoolo_graphql_search.teaser_factory', index_by: 'objectType' }
       - '@atoolo_graphql_search.factory.fallback_teaser_factory'
 
-  atoolo_graphql_search.service.cms_config_loader:
-    class: 'Atoolo\GraphQL\Search\Service\CmsConfigLoader'
-    arguments:
-      - '@atoolo_resource.resource_channel'
-      - '@atoolo_resource.lang_path_service'
-      - '@logger'
-    tags:
-      - { name: 'kernel.reset', method: 'reset' }
-
   atoolo_graphql_search.factory.ai_labeling_factory:
     class: 'Atoolo\GraphQL\Search\Factory\AiLabelingFactory'
     arguments:
-      - '@atoolo_graphql_search.service.cms_config_loader'
+      - '@atoolo_resource.config_loader'
 
   atoolo_graphql_search.factory.image_factory:
     class: 'Atoolo\GraphQL\Search\Factory\ImageFactory'

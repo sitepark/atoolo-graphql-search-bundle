@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Atoolo\GraphQL\Search\Test\Factory;
 
 use Atoolo\GraphQL\Search\Factory\AiLabelingFactory;
-use Atoolo\GraphQL\Search\Service\CmsConfigLoader;
 use Atoolo\GraphQL\Search\Types\AiLabeling;
+use Atoolo\Resource\Loader\ConfigLoader;
 use Atoolo\Resource\ResourceLanguage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -23,13 +23,13 @@ class AiLabelingFactoryTest extends TestCase
         'config' => self::URL,
     ];
 
-    private CmsConfigLoader&Stub $configLoader;
+    private ConfigLoader&Stub $configLoader;
 
     private AiLabelingFactory $factory;
 
     public function setUp(): void
     {
-        $this->configLoader = $this->createStub(CmsConfigLoader::class);
+        $this->configLoader = $this->createStub(ConfigLoader::class);
         $this->factory = new AiLabelingFactory($this->configLoader);
     }
 
@@ -63,7 +63,7 @@ class AiLabelingFactoryTest extends TestCase
     public function testLoadsConfigInLanguageOfResource(): void
     {
         $lang = ResourceLanguage::of('en');
-        $configLoader = $this->createMock(CmsConfigLoader::class);
+        $configLoader = $this->createMock(ConfigLoader::class);
         $configLoader->expects($this->once())
             ->method('load')
             ->with(self::URL, $lang)
