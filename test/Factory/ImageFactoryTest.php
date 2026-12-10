@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Atoolo\GraphQL\Search\Test\Factory;
 
+use Atoolo\GraphQL\Search\Dto\AiLabelingReference;
 use Atoolo\GraphQL\Search\Factory\ImageFactory;
 use Atoolo\GraphQL\Search\Types\CopyrightDetails;
 use Atoolo\GraphQL\Search\Types\Image;
@@ -11,6 +12,7 @@ use Atoolo\GraphQL\Search\Types\ImageCharacteristic;
 use Atoolo\GraphQL\Search\Types\ImageSource;
 use Atoolo\GraphQL\Search\Types\Link;
 use Atoolo\Resource\Resource;
+use Atoolo\Resource\ResourceLanguage;
 use Atoolo\Rewrite\Service\UrlRewriter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\Exception;
@@ -117,6 +119,45 @@ class ImageFactoryTest extends TestCase
             $image,
             'unexpected image',
         );
+    }
+
+    public function testCreateWithAiLabelingReference(): void
+    {
+        $reference = [
+            'key' => 'trainedAlgorithmicMedia',
+            'config' => '/ai-content-labeling/image/generated.php',
+        ];
+        $resource = $this->createMinimalResource([
+            'aiContentLabeling' => $reference,
+        ], 'en_US');
+
+        $image = $this->factory->create($resource, 'teaser');
+
+        $this->assertNotNull($image);
+        $this->assertEquals(
+            new AiLabelingReference($reference, ResourceLanguage::of('en')),
+            $image->aiLabelingReference,
+        );
+    }
+
+    public function testCreateWithoutAiLabelingReference(): void
+    {
+        $image = $this->factory->create($this->createMinimalResource([]), 'teaser');
+
+        $this->assertNotNull($image);
+        $this->assertNull($image->aiLabelingReference);
+    }
+
+    public function testCreateWithInvalidAiLabelingReference(): void
+    {
+        $resource = $this->createMinimalResource([
+            'aiContentLabeling' => 'trainedAlgorithmicMedia',
+        ]);
+
+        $image = $this->factory->create($resource, 'teaser');
+
+        $this->assertNotNull($image);
+        $this->assertNull($image->aiLabelingReference);
     }
 
     public function testCreateInvalidCharacteristic(): void
@@ -247,6 +288,28 @@ class ImageFactoryTest extends TestCase
             $image,
             'unexpected image',
         );
+    }
+
+    /**
+     * @param array<string, mixed> $imageData
+     */
+    private function createMinimalResource(array $imageData, string $locale = ''): Resource
+    {
+        $this->urlRewriter->method('rewrite')->willReturnArgument(1);
+        return Resource::create([
+            'locale' => $locale,
+            'base' => [
+                'teaser' => [
+                    'image' => $imageData + [
+                        'original' => [
+                            'url' => '/some_image_url.original.png',
+                            'width' => 4000,
+                            'height' => 3000,
+                        ],
+                    ],
+                ],
+            ],
+        ]);
     }
 
     private function createResourceWithImage(string $characteristic = 'normal'): Resource

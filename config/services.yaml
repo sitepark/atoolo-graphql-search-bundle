@@ -193,6 +193,8 @@ services:
 
   atoolo_graphql_search.resolver.asset.image_resolver:
     class: Atoolo\GraphQL\Search\Resolver\Asset\ImageResolver
+    arguments:
+      - '@atoolo_graphql_search.factory.ai_labeling_factory'
     tags:
       - { name: 'atoolo_graphql_search.resolver' }
 
@@ -234,6 +236,11 @@ services:
     arguments:
       - !tagged_iterator { tag: 'atoolo_graphql_search.teaser_factory', index_by: 'objectType' }
       - '@atoolo_graphql_search.factory.fallback_teaser_factory'
+
+  atoolo_graphql_search.factory.ai_labeling_factory:
+    class: 'Atoolo\GraphQL\Search\Factory\AiLabelingFactory'
+    arguments:
+      - '@atoolo_resource.config_loader'
 
   atoolo_graphql_search.factory.image_factory:
     class: 'Atoolo\GraphQL\Search\Factory\ImageFactory'

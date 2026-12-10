@@ -12,7 +12,7 @@
     "require": {
         "php": ">=8.1 <8.6.0",
         "ext-sysvsem": "*",
-        "atoolo/resource-bundle": "^1.10.0",
+        "atoolo/resource-bundle": "^1.11.0",
         "atoolo/rewrite-bundle": "^1.7.0",
         "atoolo/index-bundle": "^1.1.0",
         "atoolo/search-bundle": "^1.18.0",
@@ -30,6 +30,9 @@
         "phpcompatibility/php-compatibility": "^9.3.5",
         "phpunit/phpunit": "^10.5.66",
         "squizlabs/php_codesniffer": "^3.13.6"
+    },
+    "conflict": {
+        "overtrue/phplint": "9.8.4"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -70,7 +73,7 @@
         ],
         "analyse:compatibilitycheck": "./vendor/bin/phpcs --standard=./phpcs.compatibilitycheck.xml",
         "analyse:phpcsfixer": "./tools/php-cs-fixer check --diff --show-progress=dots",
-        "analyse:phplint": "./vendor/bin/phplint",
+        "analyse:phplint": "./vendor/bin/phplint lint",
         "analyse:phpstan": "./tools/phpstan analyse",
         "fix": [
             "@fix:phpcsfixer"

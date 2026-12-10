@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Atoolo\GraphQL\Search\Factory;
 
+use Atoolo\GraphQL\Search\Dto\AiLabelingReference;
 use Atoolo\GraphQL\Search\Types\CopyrightDetails;
 use Atoolo\GraphQL\Search\Types\Image;
 use Atoolo\GraphQL\Search\Types\ImageCharacteristic;
@@ -29,6 +30,7 @@ use Psr\Log\LoggerInterface;
  * }
  * @phpstan-type ImageData array{
  *     characteristic?: string,
+ *     aiContentLabeling?: array{key?: string, config?: string},
  *     copyright?: string,
  *     copyrightDetails?: CopyrightDetailsData,
  *     text?: string,
@@ -124,6 +126,11 @@ class ImageFactory implements AssetFactory
         // if no static is set explicitly, use first source or original
         $static ??= $sources[0] ?? $original;
 
+        $aiLabelingData = $imageData['aiContentLabeling'] ?? null;
+        $aiLabelingReference = is_array($aiLabelingData)
+            ? new AiLabelingReference($aiLabelingData, $resource->lang)
+            : null;
+
         return new Image(
             $copyright,
             $copyrightDetails,
@@ -134,6 +141,7 @@ class ImageFactory implements AssetFactory
             $characteristic,
             $sources,
             $static,
+            $aiLabelingReference,
         );
     }
 
