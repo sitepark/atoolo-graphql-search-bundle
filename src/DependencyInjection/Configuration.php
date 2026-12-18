@@ -28,8 +28,10 @@ class Configuration implements ConfigurationInterface
                     ->defaultValue([])
                 ->end()
                 ->integerNode('max_limit')
-                    ->info('Upper bound for the limit of the search, suggest and moreLikeThis queries.'
-                        . ' A larger limit is reduced to this value.')
+                    ->info('Upper bound for the limit of the search, suggest, moreLikeThis and'
+                        . ' searchEvents queries. A larger limit is reduced to this value.'
+                        . ' Raise it in config/packages/atoolo_graphql.yaml if a project needs more'
+                        . ' results per request.')
                     ->min(1)
                     ->defaultValue(SearchQueryFactory::DEFAULT_MAX_LIMIT)
                 ->end()

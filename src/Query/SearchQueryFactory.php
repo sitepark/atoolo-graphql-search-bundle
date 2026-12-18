@@ -14,9 +14,10 @@ use Atoolo\Search\Dto\Search\Query\SearchQueryBuilder;
 class SearchQueryFactory
 {
     /**
-     * Upper bound for the number of results a single query may request.
-     * The GraphQL interface is public, so without a bound one request
-     * could load the whole index.
+     * Default upper bound for the number of results a single query may
+     * request. Projects change it with the option `max_limit` in
+     * `config/packages/atoolo_graphql.yaml`, see
+     * `Atoolo\GraphQL\Search\DependencyInjection\Configuration`.
      */
     public const DEFAULT_MAX_LIMIT = 100;
 
