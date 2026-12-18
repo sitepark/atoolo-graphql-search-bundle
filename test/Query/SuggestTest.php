@@ -36,6 +36,20 @@ class SuggestTest extends TestCase
         $suggest->suggest($input);
     }
 
+    public function testSuggestWithMaxLimit(): void
+    {
+        $searcher = $this->createMock(\Atoolo\Search\Suggest::class);
+        $searcher->expects($this->once())
+            ->method('suggest')
+            ->with($this->callback(fn($query) => $query->limit === 3));
+
+        $input = new SuggestInput();
+        $input->text = 'test';
+
+        $suggest = new Suggest($searcher, maxLimit: 3);
+        $suggest->suggest($input);
+    }
+
     public function testSuggestWithException(): void
     {
         $searcher = $this->createMock(\Atoolo\Search\Suggest::class);

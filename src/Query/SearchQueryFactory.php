@@ -13,14 +13,22 @@ use Atoolo\Search\Dto\Search\Query\SearchQueryBuilder;
 
 class SearchQueryFactory
 {
+    /**
+     * Upper bound for the number of results a single query may request.
+     * The GraphQL interface is public, so without a bound one request
+     * could load the whole index.
+     */
+    public const DEFAULT_MAX_LIMIT = 100;
+
     private readonly FilterListFactory $filterFactory;
 
     private readonly FacetListFactory $facetFactory;
 
     private readonly SortCriteriaFactory $sortCriteriaFactory;
 
-    public function __construct()
-    {
+    public function __construct(
+        private readonly int $maxLimit = self::DEFAULT_MAX_LIMIT,
+    ) {
         $this->filterFactory = new FilterListFactory();
         $this->facetFactory = new FacetListFactory();
         $this->sortCriteriaFactory = new SortCriteriaFactory();
@@ -80,7 +88,7 @@ class SearchQueryFactory
         SearchInput $input,
     ): void {
         if (isset($input->limit)) {
-            $builder->limit($input->limit);
+            $builder->limit(min($input->limit, $this->maxLimit));
         }
         if (isset($input->offset)) {
             $builder->offset($input->offset);

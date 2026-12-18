@@ -17,10 +17,14 @@ class AtooloGraphQLSearchExtension extends Extension
         $configuration = new Configuration();
         $config = $this->processConfiguration($configuration, $configs);
 
-        /** @var array{ graphql_query_dirs: array<string>} $config */
+        /** @var array{ graphql_query_dirs: array<string>, max_limit: int} $config */
         $container->setParameter(
             $this->getAlias() . '.graphql_query_dirs',
             $config['graphql_query_dirs'],
+        );
+        $container->setParameter(
+            $this->getAlias() . '.max_limit',
+            $config['max_limit'],
         );
     }
 

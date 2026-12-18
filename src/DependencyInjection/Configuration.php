@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Atoolo\GraphQL\Search\DependencyInjection;
 
+use Atoolo\GraphQL\Search\Query\SearchQueryFactory;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
@@ -25,6 +26,12 @@ class Configuration implements ConfigurationInterface
                         . ' Those will then be loaded and made available to the GraphQLOperationManager.')
                     ->scalarPrototype()->cannotBeEmpty()->end()
                     ->defaultValue([])
+                ->end()
+                ->integerNode('max_limit')
+                    ->info('Upper bound for the limit of the search, suggest and moreLikeThis queries.'
+                        . ' A larger limit is reduced to this value.')
+                    ->min(1)
+                    ->defaultValue(SearchQueryFactory::DEFAULT_MAX_LIMIT)
                 ->end()
             ->end();
 

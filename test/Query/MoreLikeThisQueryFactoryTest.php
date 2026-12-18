@@ -7,6 +7,7 @@ namespace Atoolo\GraphQL\Search\Test\Query;
 use Atoolo\GraphQL\Search\Input\InputFilter;
 use Atoolo\GraphQL\Search\Input\MoreLikeThisInput;
 use Atoolo\GraphQL\Search\Query\MoreLikeThisQueryFactory;
+use Atoolo\GraphQL\Search\Query\SearchQueryFactory;
 use Atoolo\Resource\ResourceLanguage;
 use Atoolo\Search\Dto\Search\Query\Filter\ObjectTypeFilter;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -56,6 +57,36 @@ class MoreLikeThisQueryFactoryTest extends TestCase
             50,
             $query->limit,
             'lang expected',
+        );
+    }
+
+    public function testCreateWithLimitAboveMaxLimit(): void
+    {
+        $input = new MoreLikeThisInput();
+        $input->id = '123';
+        $input->limit = 100000;
+        $factory = new MoreLikeThisQueryFactory();
+        $query = $factory->create($input);
+
+        $this->assertEquals(
+            SearchQueryFactory::DEFAULT_MAX_LIMIT,
+            $query->limit,
+            'limit should be reduced to the max limit',
+        );
+    }
+
+    public function testCreateWithConfiguredMaxLimit(): void
+    {
+        $input = new MoreLikeThisInput();
+        $input->id = '123';
+        $input->limit = 50;
+        $factory = new MoreLikeThisQueryFactory(20);
+        $query = $factory->create($input);
+
+        $this->assertEquals(
+            20,
+            $query->limit,
+            'limit should be reduced to the configured max limit',
         );
     }
 

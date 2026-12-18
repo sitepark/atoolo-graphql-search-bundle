@@ -23,8 +23,9 @@ class Suggest
     public function __construct(
         private readonly \Atoolo\Search\Suggest $suggest,
         private readonly LoggerInterface $logger = new NullLogger(),
+        int $maxLimit = SearchQueryFactory::DEFAULT_MAX_LIMIT,
     ) {
-        $this->factory = new SuggestQueryFactory();
+        $this->factory = new SuggestQueryFactory($maxLimit);
         $this->inputGuard = new SolrInputGuard();
     }
 

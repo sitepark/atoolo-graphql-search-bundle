@@ -56,6 +56,7 @@ services:
       - '@atoolo_search.search'
       - '@atoolo_graphql_search.query_context_dispatcher'
       - '@logger'
+      - '%atoolo_graphql.max_limit%'
 
   Atoolo\GraphQL\Search\Query\MoreLikeThis:
     public: true
@@ -63,12 +64,14 @@ services:
       - '@atoolo_search.more_like_this'
       - '@atoolo_graphql_search.query_context_dispatcher'
       - '@logger'
+      - '%atoolo_graphql.max_limit%'
 
   Atoolo\GraphQL\Search\Query\Suggest:
     public: true
     arguments:
       - '@atoolo_search.suggest'
       - '@logger'
+      - '%atoolo_graphql.max_limit%'
 
   Atoolo\GraphQL\Search\Query\Indexer:
     public: true

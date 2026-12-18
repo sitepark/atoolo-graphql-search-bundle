@@ -6,6 +6,7 @@ namespace Atoolo\GraphQL\Search\Test\Query;
 
 use Atoolo\GraphQL\Search\Input\InputFilter;
 use Atoolo\GraphQL\Search\Input\SuggestInput;
+use Atoolo\GraphQL\Search\Query\SearchQueryFactory;
 use Atoolo\GraphQL\Search\Query\SuggestQueryFactory;
 use Atoolo\Resource\ResourceLanguage;
 use Atoolo\Search\Dto\Search\Query\Filter\ArchiveFilter;
@@ -29,6 +30,37 @@ class SuggestQueryFactoryTest extends TestCase
             new SuggestQuery('test', ResourceLanguage::default()),
             $query,
             'unexpected text',
+        );
+    }
+
+    public function testCreateWithLimitAboveMaxLimit(): void
+    {
+        $input = new SuggestInput();
+        $input->text = 'test';
+        $input->limit = 100000;
+
+        $factory = new SuggestQueryFactory();
+        $query = $factory->create($input);
+
+        $this->assertEquals(
+            SearchQueryFactory::DEFAULT_MAX_LIMIT,
+            $query->limit,
+            'limit should be reduced to the max limit',
+        );
+    }
+
+    public function testCreateWithConfiguredMaxLimit(): void
+    {
+        $input = new SuggestInput();
+        $input->text = 'test';
+
+        $factory = new SuggestQueryFactory(3);
+        $query = $factory->create($input);
+
+        $this->assertEquals(
+            3,
+            $query->limit,
+            'default limit should be reduced to the configured max limit',
         );
     }
 

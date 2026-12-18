@@ -48,6 +48,25 @@ class SearchTest extends TestCase
         $select->search($input);
     }
 
+    public function testSearchWithMaxLimit(): void
+    {
+        $input = new SearchInput();
+        $input->limit = 50;
+
+        $searcher = $this->createMock(\Atoolo\Search\Search::class);
+        $searcher->expects($this->once())
+            ->method('search')
+            ->with($this->callback(fn($query) => $query->limit === 20))
+            ->willReturn($this->createMock(SearchResult::class));
+
+        $select = new Search(
+            $searcher,
+            $this->createMock(ContextDispatcher::class),
+            maxLimit: 20,
+        );
+        $select->search($input);
+    }
+
     public function testSearchWithException(): void
     {
         $input = new SearchInput();
