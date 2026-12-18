@@ -31,8 +31,9 @@ class Search
         private readonly \Atoolo\Search\Search $search,
         private readonly ContextDispatcher $contextDispatcher,
         private readonly LoggerInterface $logger = new NullLogger(),
+        int $maxLimit = SearchQueryFactory::DEFAULT_MAX_LIMIT,
     ) {
-        $this->factory = new SearchQueryFactory();
+        $this->factory = new SearchQueryFactory($maxLimit);
         $this->inputGuard = new SolrInputGuard();
     }
 

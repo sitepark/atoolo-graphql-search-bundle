@@ -12,8 +12,9 @@ class SuggestQueryFactory
 {
     private readonly FilterListFactory $filterFactory;
 
-    public function __construct()
-    {
+    public function __construct(
+        private readonly int $maxLimit = SearchQueryFactory::DEFAULT_MAX_LIMIT,
+    ) {
         $this->filterFactory = new FilterListFactory();
     }
     public function create(SuggestInput $input): SuggestQuery
@@ -29,7 +30,7 @@ class SuggestQueryFactory
             $input->text,
             ResourceLanguage::of($input->lang),
             $filterList,
-            $input->limit ?? 10,
+            min($input->limit ?? 10, $this->maxLimit),
             $input->archive ?? false,
             $input->minHitCount ?? 0,
         );

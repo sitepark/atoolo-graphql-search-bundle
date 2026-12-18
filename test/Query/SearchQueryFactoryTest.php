@@ -39,6 +39,34 @@ class SearchQueryFactoryTest extends TestCase
         );
     }
 
+    public function testCreateWithLimitAboveMaxLimit(): void
+    {
+        $input = new SearchInput();
+        $input->limit = 100000;
+        $factory = new SearchQueryFactory();
+        $query = $factory->create($input);
+
+        $this->assertEquals(
+            SearchQueryFactory::DEFAULT_MAX_LIMIT,
+            $query->limit,
+            'limit should be reduced to the max limit',
+        );
+    }
+
+    public function testCreateWithConfiguredMaxLimit(): void
+    {
+        $input = new SearchInput();
+        $input->limit = 50;
+        $factory = new SearchQueryFactory(20);
+        $query = $factory->create($input);
+
+        $this->assertEquals(
+            20,
+            $query->limit,
+            'limit should be reduced to the configured max limit',
+        );
+    }
+
     public function testCreateWithAndQueryOperator(): void
     {
         $input = new SearchInput();

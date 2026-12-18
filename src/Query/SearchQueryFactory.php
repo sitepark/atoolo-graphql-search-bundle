@@ -13,14 +13,23 @@ use Atoolo\Search\Dto\Search\Query\SearchQueryBuilder;
 
 class SearchQueryFactory
 {
+    /**
+     * Default upper bound for the number of results a single query may
+     * request. Projects change it with the option `max_limit` in
+     * `config/packages/atoolo_graphql.yaml`, see
+     * `Atoolo\GraphQL\Search\DependencyInjection\Configuration`.
+     */
+    public const DEFAULT_MAX_LIMIT = 100;
+
     private readonly FilterListFactory $filterFactory;
 
     private readonly FacetListFactory $facetFactory;
 
     private readonly SortCriteriaFactory $sortCriteriaFactory;
 
-    public function __construct()
-    {
+    public function __construct(
+        private readonly int $maxLimit = self::DEFAULT_MAX_LIMIT,
+    ) {
         $this->filterFactory = new FilterListFactory();
         $this->facetFactory = new FacetListFactory();
         $this->sortCriteriaFactory = new SortCriteriaFactory();
@@ -80,7 +89,7 @@ class SearchQueryFactory
         SearchInput $input,
     ): void {
         if (isset($input->limit)) {
-            $builder->limit($input->limit);
+            $builder->limit(min($input->limit, $this->maxLimit));
         }
         if (isset($input->offset)) {
             $builder->offset($input->offset);
