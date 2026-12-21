@@ -12,8 +12,9 @@ class MoreLikeThisQueryFactory
 {
     private readonly FilterListFactory $filterFactory;
 
-    public function __construct()
-    {
+    public function __construct(
+        private readonly int $maxLimit = SearchQueryFactory::DEFAULT_MAX_LIMIT,
+    ) {
         $this->filterFactory = new FilterListFactory();
     }
     public function create(MoreLikeThisInput $input): MoreLikeThisQuery
@@ -28,7 +29,7 @@ class MoreLikeThisQueryFactory
         return new MoreLikeThisQuery(
             id: $input->id,
             lang: ResourceLanguage::of($input->lang),
-            limit: $input->limit ?? 5,
+            limit: min($input->limit ?? 5, $this->maxLimit),
             filter: $filterList,
             archive: $input->archive ?? false,
         );

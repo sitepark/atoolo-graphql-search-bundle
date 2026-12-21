@@ -50,6 +50,26 @@ class MoreLikeThisTest extends TestCase
         $select->moreLikeThis($input);
     }
 
+    public function testMoreLikeThisWithMaxLimit(): void
+    {
+        $input = new MoreLikeThisInput();
+        $input->id = '123';
+        $input->limit = 50;
+
+        $searcher = $this->createMock(\Atoolo\Search\MoreLikeThis::class);
+        $searcher->expects($this->once())
+            ->method('moreLikeThis')
+            ->with($this->callback(fn($query) => $query->limit === 20))
+            ->willReturn($this->createMock(SearchResult::class));
+
+        $select = new MoreLikeThis(
+            $searcher,
+            $this->createMock(ContextDispatcher::class),
+            maxLimit: 20,
+        );
+        $select->moreLikeThis($input);
+    }
+
     public function testMoreLikeThisWithException(): void
     {
         $input = new MoreLikeThisInput();

@@ -13,3 +13,18 @@ This bundle extends the GraphQL interface with a search.
 - [Bundle-Documentation](https://sitepark.github.io/atoolo-docs/develop/bundles/graphql-search/)
 - [GraphQL queries](https://sitepark.github.io/atoolo-docs/develop/graphql/search/)
 
+## Configuration
+
+`config/packages/atoolo_graphql.yaml`:
+
+```yaml
+atoolo_graphql:
+    graphql_query_dirs:
+        - '%kernel.project_dir%/src/resources/graphql/queries'
+    # Upper bound for the limit of search, suggest, moreLikeThis and
+    # searchEvents. A larger limit is reduced to this value. Default: 100
+    max_limit: 100
+```
+
+All options with their defaults: `bin/console config:dump-reference atoolo_graphql`
+

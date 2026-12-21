@@ -25,8 +25,9 @@ class MoreLikeThis
         private readonly \Atoolo\Search\MoreLikeThis $moreLikeThis,
         private readonly ContextDispatcher $contextDispatcher,
         private readonly LoggerInterface $logger = new NullLogger(),
+        int $maxLimit = SearchQueryFactory::DEFAULT_MAX_LIMIT,
     ) {
-        $this->factory = new MoreLikeThisQueryFactory();
+        $this->factory = new MoreLikeThisQueryFactory($maxLimit);
         $this->inputGuard = new SolrInputGuard();
     }
 
